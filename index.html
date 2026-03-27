@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>俺のメモ帳 HAF信号翻訳</title>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff9a9e;
+            --secondary-color: #fad0c4;
+            --accent-color: #ffecd2;
+            --text-color: #5d5d5d;
+        }
+
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background: linear-gradient(120deg, var(--secondary-color) 0%, var(--accent-color) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #f67280;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 3px dashed var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #f67280;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 20px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn-translate {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+        }
+
+        .btn-translate:hover {
+            background: #f67280;
+            transform: scale(1.05);
+        }
+
+        .output-area {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fffafa;
+            border-radius: 20px;
+            border: 2px solid var(--accent-color);
+            min-height: 100px;
+            text-align: left;
+            word-break: break-all;
+        }
+
+        .output-label {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        #result {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .footer-note {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>俺のメモ帳 HAF信号翻訳</h1>
+        
+        <div class="input-group">
+            <label>日本語を入力してね</label>
+            <textarea id="inputText" placeholder="例: こんにちは。わたしは46歳です。カレーが好きです。"></textarea>
+        </div>
+
+        <button class="btn-translate" onclick="translateHAF()">翻訳する！</button>
+
+        <div class="output-area">
+            <div class="output-label">HAF信号 翻訳結果:</div>
+            <div id="result">ここに結果が出るよ</div>
+        </div>
+
+        <p class="footer-note">※年齢(100歳未満)や疑問文、基本単語に対応しています。</p>
+    </div>
+
+    <script>
+        const dictionary = {
+            "こんにちは": "マストラムライダライデヤ",
+            "わたし": "エンドイヤライドキップライデヤ",
+            "です": "ゲレネディアル",
+            "元気ですか": "フクィフクィフクィシィー",
+            "元気ですよ": "ピ！フクィフクィフクィシィー",
+            "あなたは": "パト！ウィンウィンウィンフォ～ノォー",
+            "あなた": "パト！ウィンウィンウィンダム",
+            "どうも": "ハングマイラダイライライラ",
+            "ありがとう": "フットマイヨォ",
+            "みなさん": "キャラージ ギャラーダ",
+            "好きなのは": "ンケミケー ンケミケー",
+            "何ですか": "ナンデsッカー？",
+            "動物": "バラン！",
+            "春": "イーゴーチャンカァー",
+            "夏": "マーハンガァセブンリィシック",
+            "秋": "シュッカー",
+            "冬": "ヒューーーーーーーーー",
+            "と": "ト",
+            "赤": "インギンランミ～～ラ",
+            "お土産": "ナンモイテナカロウモン",
+            "恋人": "エッ？ジンダーーーーン",
+            "カレー": "ランデーランデーランデーランデー",
+            "ラーメン": "ラーメン",
+            "ゆるい": "フッゥ〜フッゥ〜フッゥ〜",
+            "シャバシャバの": "フッゥ〜フッゥ〜フッゥ〜",
+            "お腹": "ケマスィ",
+            "白": "ムーチョルラマヌナマルラララ",
+            "黒": "ムーチョルラマヌナマルカヌヤ",
+            "はい": "ヴゥーーーーン セブン",
+            "いいえ": "ギィーーーーン ナイン",
+            "どっちでもない": "ペリーーーーン デデデデナイ(ト)",
+            "あなたの歳は": "ロンヒヘン ヘイ",
+            "しか考えられない": "ホォテルモンレルゥ フゥリィルンリィ",
+            "歳": "ロンヒヘン"
+        };
+
+        const numMap = {
+            "0": "デ(ェ)ロ", "1": "イェチ", "2": "nイー", "3": "sハン", "4": "sヒィ",
+            "5": "オ!", "6": "ラァク", "7": "ナァナ", "8": "ハツ(チ)", "9": "クゥー", "10": "ギュウ"
+        };
+
+        function translateAge(ageStr) {
+            let age = parseInt(ageStr);
+            if (isNaN(age)) return ageStr;
+            
+            if (age < 10) {
+                return `ライソンロンリヘン ${numMap[age]}`;
+            } else if (age < 100) {
+                let tens = Math.floor(age / 10);
+                let ones = age % 10;
+                let sto = "ストゥ".repeat(tens);
+                return `${sto}リオ ライソンロンリヘン ${numMap[ones]}`;
+            }
+            return ageStr;
+        }
+
+        function translateHAF() {
+            let text = document.getElementById('inputText').value;
+            if (!text) {
+                document.getElementById('result').innerText = "何か入力してね！";
+                return;
+            }
+
+            // 疑問文判定
+            let isQuestion = text.includes("？") || text.includes("?");
+            
+            // 年齢の抽出 (数字+歳)
+            text = text.replace(/(\d+)歳/g, (match, p1) => translateAge(p1));
+
+            // 単語置換 (長いものから順に)
+            let sortedKeys = Object.keys(dictionary).sort((a, b) => b.length - a.length);
+            for (let key of sortedKeys) {
+                let reg = new RegExp(key, "g");
+                text = text.replace(reg, dictionary[key]);
+            }
+
+            // 「しか考えられない」の特殊対応
+            text = text.replace(/(.*)しか考えられない/g, "ホォテルモンレルゥ フゥリィルンリィ");
+
+            // 疑問文の末尾
+            if (isQuestion && !text.includes("ナンデsッカー") && !text.includes("キャンキャン")) {
+                text = text.replace(/[？?]$/, " 〜キャンキャンキャンキャンキャン");
+            }
+
+            document.getElementById('result').innerText = text;
+        }
+    </script>
+</body>
+</html>
